@@ -73,6 +73,8 @@ set(FT_DEFINES
     # Simulate the CrowPanel Advance (the main board): UART / USB CDC /
     # ESP-NOW connection types. Serial links are stubs on the desktop.
     HARDWARE_ADVANCE=1
+    # Pendant keys and dial, driven by the PC keyboard (sim/src/pendant_sim.cpp)
+    PENDANT=1
     LV_CONF_INCLUDE_SIMPLE=1
     LV_LVGL_H_INCLUDE_SIMPLE=1
     SDL_MAIN_HANDLED=1
@@ -174,6 +176,13 @@ target_include_directories(xmodem_sender_test PRIVATE ${FT_INCLUDE_DIRS})
 target_compile_definitions(xmodem_sender_test PRIVATE ${FT_DEFINES})
 target_compile_options(xmodem_sender_test PRIVATE -funsigned-char -Wall -Wno-unused-function
     "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${FT_CXX_FORCE_INCLUDE}>")
+
+# Pendant keys, dial and jog safety against a simulated machine (see sim/test/pendant_test.cpp)
+add_executable(pendant_test
+    "${SIM_DIR}/test/pendant_test.cpp"
+    "${FT_ROOT}/src/pendant/pendant_controller.cpp")
+target_include_directories(pendant_test PRIVATE "${FT_ROOT}/include" "${FT_ROOT}/pendant/pico")
+target_compile_options(pendant_test PRIVATE -funsigned-char -Wall -Wextra)
 
 if(WIN32)
     target_link_libraries(fluidtouch_sim PRIVATE ws2_32 iphlpapi)

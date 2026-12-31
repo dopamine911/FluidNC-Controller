@@ -11,9 +11,15 @@
 // Static member initialization
 DisplayDriver* PowerManager::display_driver = nullptr;
 bool PowerManager::enabled = true;
+#ifdef PENDANT
+// The keys can't wake the ESP32 from deep sleep, so leave it off unless chosen in Settings
+static constexpr uint32_t DEFAULT_DEEP_SLEEP_SEC = 0;
+#else
+static constexpr uint32_t DEFAULT_DEEP_SLEEP_SEC = 900;  // 15 minutes
+#endif
 uint32_t PowerManager::dim_timeout_sec = 30;         // Default: dim after 30 seconds
 uint32_t PowerManager::sleep_timeout_sec = 300;      // Default: screen off after 5 minutes
-uint32_t PowerManager::deep_sleep_timeout_sec = 900; // Default: deep sleep after 15 minutes
+uint32_t PowerManager::deep_sleep_timeout_sec = DEFAULT_DEEP_SLEEP_SEC;
 uint8_t PowerManager::normal_brightness = 100;       // Default: 100% brightness when active
 uint8_t PowerManager::dim_brightness = 25;           // Default: 25% brightness when dimmed
 uint32_t PowerManager::last_activity_ms = 0;
@@ -109,7 +115,7 @@ void PowerManager::loadSettings() {
     enabled = prefs.getBool("pm_enabled", true);
     dim_timeout_sec = prefs.getUInt("pm_dim_to", 30);
     sleep_timeout_sec = prefs.getUInt("pm_sleep_to", 300);
-    deep_sleep_timeout_sec = prefs.getUInt("pm_deepsleep", 900);
+    deep_sleep_timeout_sec = prefs.getUInt("pm_deepsleep", DEFAULT_DEEP_SLEEP_SEC);
     normal_brightness = prefs.getUChar("pm_norm_bri", 100);  // 0-100 percentage
     dim_brightness = prefs.getUChar("pm_dim_bri", 25);       // 0-100 percentage
     
