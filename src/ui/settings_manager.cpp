@@ -342,7 +342,7 @@ bool SettingsManager::importSettings(const char* filepath) {
             PowerManager::setEnabled(power["enabled"] | true);
             PowerManager::setDimTimeout(power["dim_timeout"] | 30);
             PowerManager::setSleepTimeout(power["sleep_timeout"] | 300);
-            PowerManager::setDeepSleepTimeout(power["deep_sleep_timeout"] | 900);
+            PowerManager::setDeepSleepTimeout(power["deep_sleep_timeout"] | PowerManager::getDeepSleepTimeout());
             PowerManager::setNormalBrightness(power["normal_brightness"] | 100);
             PowerManager::setDimBrightness(power["dim_brightness"] | 25);
             PowerManager::saveSettings();

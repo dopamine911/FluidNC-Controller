@@ -37,6 +37,12 @@ void pcKeyboardProcess();
 void pcKeyboardQueueText(const std::string &text);
 bool pcKeyboardQueueKey(const std::string &name);
 
+// pendant_sim.cpp
+void pendantOnSdlEvent(const SDL_Event *e);
+bool pendantScriptKey(const std::string &name, bool down);
+void pendantScriptDial(int clicks);
+void pendantScriptPlug(bool in);
+
 int g_argc = 0;
 char **g_argv = nullptr;
 
@@ -129,6 +135,7 @@ bool saveScreenshot(std::string path) {
 
 int SDLCALL eventWatch(void *, SDL_Event *e) {
     pcKeyboardOnSdlEvent(e);
+    pendantOnSdlEvent(e);
     if (e->type == SDL_KEYDOWN && e->key.keysym.sym == SDLK_F12 && !e->key.repeat) {
         g_screenshot_requested = true;
     }
@@ -143,6 +150,10 @@ int SDLCALL eventWatch(void *, SDL_Event *e) {
 //   release              finger up
 //   type <text>          type into the field the on-screen keyboard targets
 //   key <name>           enter, esc, backspace, left, right
+//   pdown <key>          hold a pendant key (home up axis z+ speed+ left down
+//   pup <key>            right z- speed- m1..m5) / let it go
+//   dial <clicks>        turn the pendant dial (negative = back)
+//   plug <0|1>           disconnect / connect the pendant's key reader
 //   shot [file.bmp]      screenshot (relative paths go under <data>/screenshots)
 //   exit                 quit the simulator
 // ---------------------------------------------------------------------------
@@ -206,6 +217,12 @@ void runScript() {
         } else if (c.op == "key") {
             if (c.args.empty() || !pcKeyboardQueueKey(c.args[0])) printf("[SIM] Unknown key in script\n");
             g_script_next_ms = now + 50;
+        } else if (c.op == "pdown" || c.op == "pup") {
+            if (c.args.empty() || !pendantScriptKey(c.args[0], c.op == "pdown")) printf("[SIM] Unknown pendant key in script\n");
+        } else if (c.op == "dial") {
+            pendantScriptDial(arg(0));
+        } else if (c.op == "plug") {
+            pendantScriptPlug(arg(0) != 0);
         } else if (c.op == "shot") {
             std::string p = c.args.empty() ? "" : c.args[0];
             if (!p.empty() && std::filesystem::path(p).is_relative()) {
@@ -241,9 +258,12 @@ void printUsage() {
            "  --script <s>     Run scripted input, e.g. \"wait 3000; click 400 240; shot a.bmp; exit\"\n"
            "                   Commands: wait <ms>, click <x> <y>, press <x> <y>, release,\n"
            "                   type <text>, key <enter|esc|backspace|left|right>,\n"
+           "                   pdown <key>, pup <key>, dial <clicks>, plug <0|1>,\n"
            "                   shot [file.bmp], exit\n\n"
            "Mouse = touch. While an on-screen keyboard is open, the PC keyboard types\n"
            "into it (Enter = OK, Esc = close). F12 = save screenshot to <data>/screenshots\n"
+           "Pendant: arrows = X/Y, PgUp/PgDn = Z, mouse wheel = dial, Tab = dial axis,\n"
+           "+/- = speed, hold Home = home, hold F1..F5 = macros.\n"
            "Type a line in this console to send it to FluidNC (like the serial monitor).\n",
            SIM_DEFAULT_DATA_DIR);
 }

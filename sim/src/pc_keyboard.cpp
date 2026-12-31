@@ -49,6 +49,8 @@ void sendToKeyboardAndTextarea(lv_obj_t *kb, lv_event_code_t code) {
 
 } // namespace
 
+bool pcKeyboardOpen() { return activeKeyboard() != nullptr; }
+
 void pcKeyboardQueueText(const std::string &text) { g_queue.push_back({KeyAction::Text, text}); }
 
 bool pcKeyboardQueueKey(const std::string &name) {

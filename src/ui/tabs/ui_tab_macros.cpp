@@ -428,10 +428,12 @@ void UITabMacros::onEditModeToggle(lv_event_t *e) {
 
 // Handle macro button click (execute macro)
 void UITabMacros::onMacroClicked(lv_event_t *e) {
-    int index = (int)(intptr_t)lv_event_get_user_data(e);
-    
+    runSlot((int)(intptr_t)lv_event_get_user_data(e));
+}
+
+const char* UITabMacros::runSlot(int index) {
     if (index < 0 || index >= MAX_MACROS || !macros[index].is_configured) {
-        return;
+        return nullptr;
     }
     
     Serial.printf("Macro clicked: %s (%s)\n", macros[index].name, macros[index].file_path);
@@ -454,6 +456,7 @@ void UITabMacros::onMacroClicked(lv_event_t *e) {
     
     Serial.printf("Executing macro: %s\n", command);
     FluidNCClient::sendCommand(command);
+    return macros[index].name;
 }
 
 // Show Add Macro dialog

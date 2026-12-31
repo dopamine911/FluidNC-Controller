@@ -25,6 +25,9 @@
 #include "ui/tabs/control/ui_tab_control_override.h" // Override tab for updates
 #include "ui/tabs/control/ui_tab_control_probe.h"   // Probe tab for probe indicator
 #include "ui/machine_config.h"  // Machine configuration manager
+#ifdef PENDANT
+#include "pendant/pendant.h"    // Physical keys and jog dial
+#endif
 
 // Global serial-debug mute flag (declared extern in debug_log.h).
 // Set true by FluidNCClient while a UART / USB CDC connection owns UART0.
@@ -178,6 +181,11 @@ void loop()
     
     // Handle FluidNC client WebSocket events
     FluidNCClient::loop();
+
+#ifdef PENDANT
+    // Read the physical keys and jog dial
+    Pendant::loop();
+#endif
     
     // Check for connection timeout (non-blocking)
     UICommon::checkConnectionTimeout();
